@@ -1,0 +1,16 @@
+{
+  "name": "yakap-clinics-finder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Search PhilHealth-accredited YAKAP clinics. Static site, no build step.",
+  "scripts": {
+    "dev": "python -m http.server 8010 --directory public",
+    "test": "node --test",
+    "set-url": "node scripts/set-site-url.js",
+    "check:launch": "node scripts/set-site-url.js --check"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

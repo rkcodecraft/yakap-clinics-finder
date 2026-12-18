@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Find a YAKAP Clinic — PhilHealth Accredited Facilities Directory</title>
+  <meta name="description" content="Search PhilHealth-accredited YAKAP clinics and facilities by name, street, barangay or city. Unofficial directory built from PhilHealth’s published list.">
+  <link rel="canonical" href="https://yakap-clinics.example/">
+
+  <!-- Icons: inline SVG for browsers, PNG for iPhone/iPad home screens -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23047857'/%3E%3Cpath fill='%23fff' d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Link previews. Facebook and Messenger need full (absolute) URLs in these tags.
+       To set your real site address here, in robots.txt and in sitemap.xml in one go, run:
+       npm run set-url -- https://your-real-site -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Find a YAKAP Clinic">
+  <meta property="og:locale" content="en_PH">
+  <meta property="og:title" content="Find a YAKAP Clinic — PhilHealth Accredited Facilities Directory">
+  <meta property="og:description" content="Search PhilHealth-accredited YAKAP clinics and facilities by name, street, barangay, or city. Unofficial directory.">
+  <meta property="og:url" content="https://yakap-clinics.example/">
+  <meta property="og:image" content="https://yakap-clinics.example/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Find a YAKAP clinic: search PhilHealth-accredited clinics and facilities by name, street, barangay, or city.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Find a YAKAP Clinic — PhilHealth Accredited Facilities Directory">
+  <meta name="twitter:description" content="Search PhilHealth-accredited YAKAP clinics and facilities by name, street, barangay, or city. Unofficial directory.">
+  <meta name="twitter:image" content="https://yakap-clinics.example/og-image.png">
+  <meta name="twitter:image:alt" content="Find a YAKAP clinic: search PhilHealth-accredited clinics and facilities by name, street, barangay, or city.">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preload" href="data/clinics.json" as="fetch" crossorigin="anonymous">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#results-heading">Skip to results</a>
+
+  <header class="site-header">
+    <div class="site-header__row">
+      <h1 class="site-title">Find a YAKAP clinic</h1>
+      <!-- Filled in from the data (meta.updated_as_of) once it loads. -->
+      <span class="pill pill--updated" id="updated-pill" hidden></span>
+    </div>
+    <p class="site-subtitle">Search PhilHealth-accredited YAKAP clinics and facilities by name, street, barangay, or city.</p>
+  </header>
+
+  <div class="searchbar">
+    <form class="searchbar__inner" id="search-form" role="search" action="#" autocomplete="off">
+      <label class="sr-only" for="search-input">Search by clinic name, street, barangay or city</label>
+      <div class="searchbar__card">
+        <div class="search-field">
+          <svg class="icon search-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            class="search-input"
+            id="search-input"
+            name="q"
+            type="search"
+            inputmode="search"
+            enterkeyhint="search"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Try “brgy 176 caloocan”"
+          >
+        </div>
+        <button
+          class="btn btn--quiet filters-toggle"
+          id="filters-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="filters-panel"
+        >Filters<span class="count-badge" id="filters-badge" aria-hidden="true" hidden></span><span class="sr-only" id="filters-badge-text"></span></button>
+      </div>
+    </form>
+  </div>
+
+  <div class="layout">
+    <!-- On wide screens this is a sidebar. On narrow screens it opens under the search bar. -->
+    <aside class="filters" id="filters-panel" aria-labelledby="filters-heading" data-open="false">
+      <h2 class="filters__title" id="filters-heading">Filters</h2>
+
+      <!-- Disabled until the clinic list has loaded. -->
+      <fieldset class="filters__controls" id="filters-controls" disabled>
+        <legend class="sr-only">Filter clinics</legend>
+        <div class="filters__stack">
+
+          <div class="field">
+            <label class="field__label" for="filter-area">City or province</label>
+            <select class="select" id="filter-area" name="area">
+              <option value="">All cities and provinces</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="filter-region">Region</label>
+            <select class="select" id="filter-region" name="region">
+              <option value="">All regions</option>
+            </select>
+          </div>
+
+          <!-- Shown only when the chosen city or province has more than one town or district. -->
+          <div class="field" id="filter-municipality-field" hidden>
+            <label class="field__label" for="filter-municipality">Town or district</label>
+            <select class="select" id="filter-municipality" name="municipality">
+              <option value="">All towns and districts</option>
+            </select>
+          </div>
+
+          <fieldset class="segmented" id="filter-type">
+            <legend class="field__label">Clinic type</legend>
+            <div class="segmented__options">
+              <label class="segmented__option"><input type="radio" name="type" value="All" checked><span>All</span></label>
+              <label class="segmented__option"><input type="radio" name="type" value="Government"><span>Government</span></label>
+              <label class="segmented__option"><input type="radio" name="type" value="Private"><span>Private</span></label>
+            </div>
+          </fieldset>
+
+          <label class="check" for="filter-expired">
+            <input type="checkbox" id="filter-expired" name="expired">
+            <span>Include expired accreditations</span>
+          </label>
+
+          <button class="btn btn--quiet" id="filters-reset" type="button" hidden>Reset filters</button>
+        </div>
+      </fieldset>
+    </aside>
+
+    <main id="main">
+      <h2 class="sr-only" id="results-heading" tabindex="-1">Clinics</h2>
+
+      <!-- Always shown once the list loads: the main "confirm before you go" reminder. -->
+      <div class="notice" id="expiry-notice" hidden>
+        <svg class="notice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <p id="expiry-notice-text"></p>
+      </div>
+
+      <div class="results-bar">
+        <!-- Polite live region: announces result counts after each search or filter change. -->
+        <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true">Loading clinics…</div>
+        <button class="btn btn--quiet btn--small" id="share-button" type="button" aria-label="Share this search" hidden><span>Share<span class="share-more"> this search</span></span></button>
+        <!-- Polite live region for "Link copied" feedback. -->
+        <p class="share-note" id="share-note" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="message" id="message" hidden></div>
+
+      <ul class="results" id="results" aria-labelledby="results-heading" aria-busy="true"></ul>
+
+      <div class="more" id="more-wrap" hidden>
+        <button class="btn" id="show-more" type="button">Show 50 more</button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p id="footer-source">
+      Source: <a href="https://www.philhealth.gov.ph/partners/providers/facilities/accredited/YAKAP.pdf">PhilHealth’s list of accredited YAKAP clinics</a>.
+      This is an unofficial directory—please confirm with the clinic or PhilHealth before you go.
+    </p>
+  </footer>
+
+  <noscript>
+    <p class="notice">
+      This directory needs JavaScript to search the list. You can read the full list in
+      <a href="https://www.philhealth.gov.ph/partners/providers/facilities/accredited/YAKAP.pdf">PhilHealth’s PDF</a>.
+    </p>
+  </noscript>
+</body>
+</html>

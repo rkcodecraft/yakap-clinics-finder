@@ -1,0 +1,26 @@
+# Data prep inputs: large, and PhilHealth's redistribution terms are unclear
+data-prep/source/
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+
+# Vercel
+.vercel/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*

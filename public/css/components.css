@@ -1,0 +1,602 @@
+/* Components: header, search bar, layout, filters, banner, results bar, cards, buttons, footer. */
+
+/* ---------- Icons ---------- */
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.site-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.site-title {
+  font-size: var(--step-2);
+  line-height: var(--leading-tight);
+  font-weight: 700;
+}
+
+.site-subtitle {
+  margin-top: var(--space-1);
+  color: var(--muted);
+}
+
+/* ---------- Pills (updated date and clinic type) ---------- */
+.pill,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pill--updated {
+  color: var(--action-hover);
+  background: var(--action-tint);
+  border: 1px solid var(--action-line);
+}
+
+.badge--government {
+  color: var(--government-ink);
+  background: var(--government-bg);
+}
+
+.badge--private {
+  color: var(--private-ink);
+  background: var(--private-bg);
+}
+
+/* ---------- Search bar (sticky) ---------- */
+.searchbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: var(--space-2) 0;
+  background: var(--paper);
+}
+
+.searchbar__inner {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.searchbar__card {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-field__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--space-3) 0 2.5rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-m);
+}
+
+.search-input::placeholder {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  opacity: 1;
+}
+
+/* ---------- Page layout ---------- */
+.layout {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4) var(--space-6);
+}
+
+/* ---------- Filters panel (a sidebar on wide screens, a toggled panel on narrow ones) ---------- */
+.filters {
+  display: none;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+}
+
+.filters[data-open="true"] {
+  display: block;
+}
+
+.filters__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.filters__stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field__label {
+  padding: 0;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-m);
+}
+
+.select:disabled {
+  opacity: 0.6;
+}
+
+/* Segmented control: real radio buttons, visually replaced by joined buttons */
+.segmented__options {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.1fr);
+  margin-top: var(--space-1);
+}
+
+.segmented__option {
+  position: relative;
+  display: block;
+}
+
+.segmented__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  margin-left: -1px;
+  padding: 0 var(--space-1);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-align: center;
+}
+
+.segmented__option:first-child span {
+  margin-left: 0;
+  border-radius: var(--radius-m) 0 0 var(--radius-m);
+}
+
+.segmented__option:last-child span {
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+}
+
+.segmented__option:hover input:not(:checked) + span {
+  background: var(--hover-bg);
+}
+
+/* The selected segment is filled and gets a tick, so it never relies on colour alone */
+.segmented__option input:checked + span {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.segmented__option input:checked + span::before {
+  content: "\2713\00a0";
+}
+
+.segmented__option input:focus-visible + span {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.segmented__option input:disabled + span {
+  opacity: 0.6;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+/* Number of applied filters, shown on the mobile Filters button */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  color: var(--on-action);
+  background: var(--action);
+  border-radius: 999px;
+  font-size: var(--step--1);
+  line-height: 1;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  /* Two classes so this beats .btn's display value regardless of source order */
+  .btn.filters-toggle {
+    display: none;
+  }
+
+  .filters {
+    display: block;
+    position: sticky;
+    top: var(--sticky-offset);
+    align-self: start;
+    max-height: calc(100vh - var(--sticky-offset) - var(--space-4));
+    overflow-y: auto;
+  }
+}
+
+/* ---------- Info banner ---------- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--info-ink);
+  background: var(--info-bg);
+  border: 1px solid var(--info-edge);
+  border-left: 4px solid var(--info-accent);
+  border-radius: var(--radius-m);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.notice__icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1rem;
+  color: var(--info-accent);
+}
+
+/* ---------- Results bar: count on the left, Share on the right ---------- */
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+
+.status {
+  padding: var(--space-2) 0;
+  font-weight: 600;
+}
+
+/* On phones the button reads just "Share", so the count and button fit on one row */
+@media (max-width: 30rem) {
+  .share-more {
+    display: none;
+  }
+}
+
+.share-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.share-note:not(:empty) {
+  padding-bottom: var(--space-2);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  color: var(--action);
+  background: var(--surface);
+  border: 1.5px solid var(--action);
+  border-radius: var(--radius-m);
+  font-family: inherit; /* always the page font, never monospace */
+  font-size: 1rem;
+  font-variant-numeric: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--action-tint);
+}
+
+.btn--call {
+  color: var(--on-action);
+  background: var(--action);
+}
+
+.btn--call:hover {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+
+.btn--quiet {
+  color: var(--ink);
+  border-color: var(--control-border);
+  border-width: 1px;
+}
+
+.btn--quiet:hover {
+  background: var(--hover-bg);
+}
+
+.btn--small {
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--step--1);
+}
+
+/* ---------- Result cards ---------- */
+.results {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clinic {
+  padding: var(--space-4) var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clinic {
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+}
+
+.clinic:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-hover);
+}
+
+.clinic__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.clinic__name {
+  font-size: var(--step-1);
+  line-height: var(--leading-tight);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.clinic__name:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.clinic__address,
+.clinic__locality {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.clinic__address {
+  margin-top: var(--space-2);
+}
+
+.clinic__locality,
+.clinic__expiry {
+  color: var(--muted);
+}
+
+.clinic__expiry {
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
+}
+
+/* Expired is marked by bolder text as well as wording, never by colour alone */
+.clinic__expiry--ended {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.clinic__email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+.clinic__email .icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted);
+}
+
+.clinic__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.clinic__nophone {
+  color: var(--muted);
+}
+
+.phone-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.phone-plain .icon {
+  color: var(--muted);
+}
+
+@media (max-width: 30rem) {
+  .clinic__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Pagination ---------- */
+.more {
+  padding: var(--space-4) 0;
+  text-align: center;
+}
+
+/* ---------- Loading, error and empty messages ---------- */
+.message {
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.message__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.message p + .btn,
+.message__actions {
+  margin-top: var(--space-3);
+}
+
+.message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.site-footer p {
+  max-width: 70ch;
+}
+
+/* ---------- 404 page ---------- */
+.notfound {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+.notfound__brand {
+  margin-bottom: var(--space-4);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.notfound__brand a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.notfound .message {
+  padding: var(--space-5);
+}
