@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yakap-clinics.example/sitemap.xml
+Sitemap: https://yakap-clinics-finder.vercel.app/sitemap.xml
