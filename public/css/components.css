@@ -113,7 +113,7 @@
 
 .search-input::placeholder {
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--step--1);
   opacity: 1;
 }
 
@@ -124,6 +124,10 @@
   max-width: var(--page);
   margin: 0 auto;
   padding: var(--space-2) var(--space-4) var(--space-6);
+}
+
+.layout > * {
+  min-width: 0;
 }
 
 /* ---------- Filters panel (a sidebar on wide screens, a toggled panel on narrow ones) ---------- */
@@ -176,10 +180,19 @@
   opacity: 0.6;
 }
 
-/* Segmented control: real radio buttons, visually replaced by joined buttons */
+.select-readable {
+  display: none;
+}
+
+/* Segmented control: use one-column rows until the container can fit all labels. */
+.segmented {
+  container: filter-type / inline-size;
+}
+
 .segmented__options {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
   margin-top: var(--space-1);
 }
 
@@ -201,25 +214,31 @@
 .segmented__option span {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  min-width: 0;
   min-height: var(--tap);
-  margin-left: -1px;
-  padding: 0 var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--control-border);
+  border-radius: var(--radius-m);
   font-size: var(--step--1);
   font-weight: 600;
-  text-align: center;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.segmented__option:first-child span {
-  margin-left: 0;
-  border-radius: var(--radius-m) 0 0 var(--radius-m);
-}
+@container filter-type (min-width: 32rem) {
+  .segmented__options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
-.segmented__option:last-child span {
-  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  .segmented__option span {
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 .segmented__option:hover input:not(:checked) + span {
@@ -310,11 +329,15 @@
   padding: var(--space-3) var(--space-4);
   color: var(--info-ink);
   background: var(--info-bg);
-  border: 1px solid var(--info-edge);
-  border-left: 4px solid var(--info-accent);
+  border: 1px solid var(--info-accent);
   border-radius: var(--radius-m);
   font-size: var(--step--1);
   line-height: 1.45;
+}
+
+.notice > p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .notice__icon {
@@ -375,7 +398,7 @@
   border: 1.5px solid var(--action);
   border-radius: var(--radius-m);
   font-family: inherit; /* always the page font, never monospace */
-  font-size: 1rem;
+  font-size: var(--step-button);
   font-variant-numeric: normal;
   font-weight: 600;
   line-height: 1.2;
@@ -437,7 +460,7 @@
 }
 
 .clinic:hover {
-  border-color: #cbd5e1;
+  border-color: var(--hover-border);
   box-shadow: var(--shadow-hover);
 }
 
@@ -533,6 +556,90 @@
   }
 }
 
+@media (max-width: 22.5rem) {
+  .site-header,
+  .layout,
+  .site-footer {
+    padding-inline: var(--space-3);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pill--updated {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .searchbar__inner {
+    padding-inline: var(--space-3);
+  }
+
+  .searchbar__card {
+    flex-wrap: wrap;
+  }
+
+  .search-field {
+    flex-basis: 100%;
+  }
+
+  .filters-toggle {
+    width: 100%;
+  }
+
+  .filters__stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field,
+  .segmented,
+  .segmented__options,
+  .segmented__option {
+    min-width: 0;
+  }
+
+  .select {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .select option {
+    white-space: normal;
+  }
+
+  .select-readable {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .segmented__options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .segmented__option span {
+    min-height: var(--tap);
+    height: auto;
+    margin-left: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-m);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+
 /* ---------- Pagination ---------- */
 .more {
   padding: var(--space-4) 0;
@@ -577,6 +684,7 @@
 
 .site-footer p {
   max-width: 70ch;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- 404 page ---------- */

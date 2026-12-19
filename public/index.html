@@ -94,8 +94,9 @@
           <div class="field">
             <label class="field__label" for="filter-area">City or province</label>
             <select class="select" id="filter-area" name="area">
-              <option value="">All cities and provinces</option>
+              <option value="">All areas</option>
             </select>
+            <output class="select-readable" id="filter-area-readable" aria-hidden="true" hidden></output>
           </div>
 
           <div class="field">
@@ -103,14 +104,16 @@
             <select class="select" id="filter-region" name="region">
               <option value="">All regions</option>
             </select>
+            <output class="select-readable" id="filter-region-readable" aria-hidden="true" hidden></output>
           </div>
 
           <!-- Shown only when the chosen city or province has more than one town or district. -->
           <div class="field" id="filter-municipality-field" hidden>
             <label class="field__label" for="filter-municipality">Town or district</label>
             <select class="select" id="filter-municipality" name="municipality">
-              <option value="">All towns and districts</option>
+              <option value="">All towns</option>
             </select>
+            <output class="select-readable" id="filter-municipality-readable" aria-hidden="true" hidden></output>
           </div>
 
           <fieldset class="segmented" id="filter-type">
@@ -136,7 +139,7 @@
       <h2 class="sr-only" id="results-heading" tabindex="-1">Clinics</h2>
 
       <!-- Always shown once the list loads: the main "confirm before you go" reminder. -->
-      <div class="notice" id="expiry-notice" hidden>
+      <div class="notice" id="expiry-notice" role="status" aria-live="polite" aria-atomic="true" hidden>
         <svg class="notice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <p id="expiry-notice-text"></p>
       </div>

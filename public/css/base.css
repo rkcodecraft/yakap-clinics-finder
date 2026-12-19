@@ -80,7 +80,7 @@ fieldset {
 mark {
   background: var(--marker);
   color: var(--on-marker);
-  border-radius: 0.15em;
+  border-radius: var(--radius-highlight);
   padding: 0 0.08em;
 }
 

@@ -98,9 +98,7 @@ export function statusText({ query, total, shown, scope, type }) {
   const adjective = type === 'All' ? '' : `${type.toLowerCase()} `;
   const where = scope ? ` in ${scope}` : '';
   if (total === 0) {
-    return query
-      ? `No ${adjective}facilities${where} match “${query}”`
-      : `No ${adjective}facilities to show${where}`;
+    return query ? `0 results for “${query}”` : '0 results';
   }
   const noun = `${adjective}${total === 1 ? 'facility' : 'facilities'}`;
   const matching = query ? ` matching “${query}”` : '';
@@ -112,7 +110,6 @@ export function statusText({ query, total, shown, scope, type }) {
 /**
  * @typedef {object} MessageContext
  * @property {string} query
- * @property {string} scope
  * @property {boolean} hasLocation
  */
 
@@ -121,19 +118,18 @@ export function statusText({ query, total, shown, scope, type }) {
  * @param {MessageContext} context
  * @returns {string}
  */
-function messageHtml(kind, { query, scope, hasLocation }) {
+function messageHtml(kind, { query, hasLocation }) {
   if (kind === 'error') {
     return `<p class="message__title">Couldn’t load the facility list</p>
 <p>Check your internet connection, then try again.</p>
 <button class="btn btn--call" type="button" data-action="retry">Try again</button>`;
   }
   if (kind === 'empty-search') {
-    const where = scope ? ` in ${escapeHtml(scope)}` : '';
     const searchAll = hasLocation
       ? '<button class="btn btn--call" type="button" data-action="clear-location">Search all areas</button> '
       : '';
     const clear = '<button class="btn" type="button" data-action="clear-search">Clear search</button>';
-    return `<p class="message__title">No facilities${where} match “${escapeHtml(query)}”</p>
+    return `<p class="message__title">Try a broader search</p>
 <p>${hasLocation ? 'Try another spelling, or search all areas.' : 'Check the spelling, use fewer words, or search by barangay or city name.'}</p>
 <div class="message__actions">${searchAll}${clear}</div>`;
   }
@@ -167,13 +163,26 @@ function optionsHtml(options, selected) {
 }
 
 /**
+ * Show a wrapped copy of long native-select values on narrow screens.
+ * @param {HTMLSelectElement} select
+ */
+function updateReadableSelection(select) {
+  const output = select.nextElementSibling;
+  if (!(output instanceof HTMLOutputElement)) return;
+  const selected = select.selectedOptions[0];
+  const text = selected?.textContent?.trim() ?? '';
+  output.textContent = text;
+  output.hidden = !selected || selected.value === '' || text.length <= 14;
+}
+
+/**
  * Areas are grouped by region so the long list is easier to scan.
  * @param {readonly OptionGroup[]} groups
  * @param {string} selected
  * @returns {string}
  */
 function areaOptionsHtml(groups, selected) {
-  const all = optionHtml('', 'All cities and provinces', selected);
+  const all = optionHtml('', 'All areas', selected);
   if (groups.length === 1) return all + optionsHtml(groups[0].options, selected);
   return (
     all +
@@ -245,7 +254,8 @@ export function createRenderer(refs) {
    * @param {string} today
    */
   function renderExpiryNotice(dominant, today) {
-    refs.expiryNoticeText.textContent = expiryNoticeText(dominant, today);
+     const text = expiryNoticeText(dominant, today);
+     if (refs.expiryNoticeText.textContent !== text) refs.expiryNoticeText.textContent = text;
     refs.expiryNotice.hidden = false;
   }
 
@@ -260,7 +270,7 @@ export function createRenderer(refs) {
       refs.regionSelect.innerHTML =
         optionHtml('', 'All regions', filters.region) + optionsHtml(options.regions, filters.region);
       refs.municipalitySelect.innerHTML =
-        optionHtml('', 'All towns and districts', filters.municipality) +
+        optionHtml('', 'All towns', filters.municipality) +
         optionsHtml(options.municipalities, filters.municipality);
       refs.municipalityField.hidden = !options.showMunicipality;
       renderedOptions = options;
@@ -268,6 +278,9 @@ export function createRenderer(refs) {
     refs.areaSelect.value = filters.area;
     refs.regionSelect.value = filters.region;
     refs.municipalitySelect.value = filters.municipality;
+    updateReadableSelection(refs.areaSelect);
+    updateReadableSelection(refs.regionSelect);
+    updateReadableSelection(refs.municipalitySelect);
     refs.expiredCheckbox.checked = filters.includeExpired;
     for (const radio of refs.typeGroup.querySelectorAll('input[name="type"]')) {
       if (radio instanceof HTMLInputElement) radio.checked = radio.value === filters.type;
@@ -290,7 +303,7 @@ export function createRenderer(refs) {
     const ready = state.status === 'ready' && view !== null;
     refs.moreWrap.hidden = true;
     refs.filterControls.disabled = !ready;
-    refs.shareButton.hidden = !ready;
+    refs.shareButton.hidden = !ready || view?.results.length === 0;
 
     if (state.status === 'loading') {
       setStatus('Loading facilities…');
@@ -304,7 +317,7 @@ export function createRenderer(refs) {
 
     if (!ready || !view) {
       setStatus('Couldn’t load the facility list.');
-      setMessage(messageHtml('error', { query: '', scope: '', hasLocation: false }));
+      setMessage(messageHtml('error', { query: '', hasLocation: false }));
       clearList();
       return { firstNewItem: null };
     }
@@ -320,7 +333,7 @@ export function createRenderer(refs) {
     setStatus(statusText({ query, total, shown, scope, type: state.filters.type }));
 
     if (total === 0) {
-      const context = { query, scope, hasLocation };
+      const context = { query, hasLocation };
       const kind = query ? 'empty-search' : countActiveFilters(state.filters) > 0 ? 'empty-filters' : 'empty';
       setMessage(messageHtml(kind, context));
       clearList();
